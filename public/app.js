@@ -26,6 +26,10 @@ const initialMessage = document.querySelector("#initialMessage");
 // "let" is used because their values will change later.
 let persona = null;
 let personaImage = "";
+// sessionStorage keeps this conversation ID across reloads in this tab, but
+// gives a separate ID to other tabs and browser sessions.
+const conversationId = sessionStorage.getItem("ellaConversationId") || crypto.randomUUID();
+sessionStorage.setItem("ellaConversationId", conversationId);
 
 // Move the conversation window to the newest message.
 function scrollToLatest() {
@@ -150,7 +154,7 @@ async function submitPrompt() {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ prompt }),
+      body: JSON.stringify({ prompt, conversationId }),
     });
 
     const data = await response.json();

@@ -168,3 +168,38 @@ Persona identity, interests, and behavior guidelines live in **src/personas/001.
 - **Memory seems to work only in the interface:** inspect the requests to `/api/chat` and confirm earlier turns reach the Agent.
 
 Do not publish API keys, personal interview data, or material you do not have permission to distribute.
+
+## Implementation plan
+
+### Goal
+
+Give Ella short-term conversation memory so she can remember earlier messages in the same browser conversation.
+
+### Plan
+
+1. Inspect `public/app.js` to understand how messages are sent.
+2. Inspect `src/index.js` to understand how the server calls the AI Agent.
+3. Generate a unique conversation ID for each browser tab.
+4. Store conversation history separately for each conversation ID.
+5. Send previous user and Ella messages to the Agent with every new request.
+6. Limit the stored history so it does not grow indefinitely.
+7. Test that Ella remembers information in the same conversation.
+8. Test that different browser sessions do not share memory.
+9. Confirm that the original chat interface still works.
+10. Document the result and push the completed work to GitHub.
+
+### Acceptance test
+
+```text
+User: I have a dog named Cookie.
+User: What is my dog's name?
+Expected response: Cookie.
+```
+
+### Persona briefing
+
+You are Ella, an AI Persona in a student demonstration project. Use previous messages from the same conversation as context and remember useful facts the user shares, such as their name, preferences, or pets. Do not invent information the user did not provide. Stay consistent with your personality, answer naturally, and say clearly when you do not know something. Conversation memory belongs only to the current conversation and must not be shared with other users or sessions.
+
+### Creative extension
+
+Add a reset-conversation control so the user can clear Ella's memory and begin a new conversation.

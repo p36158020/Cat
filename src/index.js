@@ -37,6 +37,11 @@ const app = express();
 // When running locally, this demo falls back to port 3000.
 const port = process.env.PORT || 3000;
 
+// Simple in-memory session history for this local teaching demo. Each browser
+// tab sends its own conversationId; histories are kept separate on the server.
+const conversations = new Map();
+const MAX_TURNS = 20;
+
 // ES modules do not provide __dirname automatically, so we derive it here.
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -66,23 +71,46 @@ app.post("/api/chat", async (req, res) => {
   // Validate that req.body.prompt exists and is a string.
   // Optional chaining (?.) avoids an error if req.body is missing.
   const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
+  const conversationId = typeof req.body?.conversationId === "string"
+    ? req.body.conversationId
+    : "";
 
   if (!prompt) {
     return res.status(400).json({ error: "Prompt cannot be empty." });
   }
+  if (!conversationId || conversationId.length > 100) {
+    return res.status(400).json({ error: "A valid conversation ID is required." });
+  }
 
   try {
-    // Run the Persona Agent using this one prompt as input.
-    // At this stage the demo is intentionally stateless: each request is
-    // independent and previous interview turns are not sent automatically.
-    const result = await run(ellaAgent, prompt);
+    // Include the prior turns for this browser session in the Agent input.
+    const history = conversations.get(conversationId) || [];
+    const transcript = history
+      .map((turn) => `${turn.role === "user" ? "User" : persona.name}: ${turn.text}`)
+      .join("\n\n");
+    const agentInput = transcript
+      ? `Previous conversation:\n${transcript}\n\nUser: ${prompt}`
+      : prompt;
+    const result = await run(ellaAgent, agentInput);
+
+    // Save the new pair only after the Agent returns successfully.
+    const updatedHistory = [...history, { role: "user", text: prompt }, { role: "assistant", text: result.finalOutput }];
+    conversations.set(conversationId, updatedHistory.slice(-MAX_TURNS * 2));
 
     // Send only the final text response back to the browser as JSON.
     return res.json({ response: result.finalOutput });
   } catch (error) {
-    // Log the detailed error on the server, but return a simple message to the UI.
-    console.error("Agent run failed:", error);
-    return res.status(500).json({ error: "Agent request failed." });
+    // OpenAI authentication errors are configuration problems, not server bugs.
+    // Give the user a specific fix without dumping the SDK stack trace in logs.
+    if (error?.status === 401 || error?.code === "invalid_api_key") {
+      console.error("OpenAI rejected the API key. Update OPENAI_API_KEY in .env and restart the server.");
+      return res.status(502).json({
+        error: "OpenAI rejected the API key. Update OPENAI_API_KEY in the project’s .env file with a valid key, then restart npm start.",
+      });
+    }
+
+    console.error("Agent run failed:", error?.message || error);
+    return res.status(500).json({ error: "Agent request failed. Check the server terminal for details." });
   }
 });
 
