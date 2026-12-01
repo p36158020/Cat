@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Persona</title>
+  <title>Ella · Lunch Buddy</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <main class="app-shell">
     <header class="app-header">
       <div>
-        <p class="eyebrow">AI Persona</p>
-        <h1>Interview a simulated participant</h1>
+        <p class="eyebrow">Haohao 好好吃飯</p>
+        <h1>Plan a calmer lunch break</h1>
       </div>
       <span class="demo-badge">Demo</span>
     </header>
@@ -54,6 +54,10 @@
         </article>
       </div>
 
+      <div class="example-prompts" aria-label="Example questions">
+        <button class="example-button" type="button" data-prompt="My class ends at 12:00, next class at 13:10. Where should I eat?">Find a calm lunch plan</button>
+        <button class="example-button" type="button" data-prompt="I feel stressed and need a quiet place to rest during lunch.">Find a quiet place</button>
+      </div>
       <form class="composer" id="chatForm">
         <label class="sr-only" for="promptInput">Ask the persona something</label>
         <textarea

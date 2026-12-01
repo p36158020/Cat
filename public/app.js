@@ -21,6 +21,7 @@ const personaSummary = document.querySelector("#personaSummary");
 const initialAvatar = document.querySelector("#initialAvatar");
 const initialAuthor = document.querySelector("#initialAuthor");
 const initialMessage = document.querySelector("#initialMessage");
+const exampleButtons = document.querySelectorAll(".example-button");
 
 // These variables hold data that is loaded after the page starts.
 // "let" is used because their values will change later.
@@ -35,6 +36,14 @@ sessionStorage.setItem("ellaConversationId", conversationId);
 function scrollToLatest() {
   conversation.scrollTop = conversation.scrollHeight;
 }
+
+exampleButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    input.value = button.dataset.prompt || "";
+    resizeInput();
+    input.focus();
+  });
+});
 
 // Automatically grow the textarea as the user types, up to 140 px.
 function resizeInput() {
@@ -106,7 +115,7 @@ async function loadPersona() {
   personaImage = persona.image;
 
   // Fill the interface with data received from the Persona JSON on the server.
-  document.title = `AI Persona — ${persona.name}`;
+  document.title = `Haohao Lunch Buddy — ${persona.name}`;
   personaName.textContent = persona.name;
   personaMeta.textContent = `${persona.age} years old · ${persona.job}`;
   personaSummary.textContent = `${persona.personality}. Interests: ${persona.interests.join(", ")}.`;

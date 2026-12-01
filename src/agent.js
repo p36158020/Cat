@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 
 // Agent is the basic Agent class from the OpenAI Agents SDK.
 import { Agent } from "@openai/agents";
+import { crowdForecastTool } from "./tools/crowd.js";
 
 // Select the model from .env, with a fallback value for convenience.
 const model = process.env.OPENAI_MODEL || "gpt-5.6-luna";
@@ -26,8 +27,10 @@ export const minimalAgent = new Agent({
 // Load the Persona as structured data from JSON.
 // new URL(..., import.meta.url) creates a path relative to this JavaScript file,
 // so the code works even if the project is started from a different directory.
+const personaId = process.env.PERSONA_ID || "002";
+
 export const persona = JSON.parse(
-  readFileSync(new URL("./personas/001.json", import.meta.url), "utf8")
+  readFileSync(new URL(`./personas/${personaId}.json`, import.meta.url), "utf8")
 );
 
 // Convert the behavior_guidance array into a bullet-list string.
@@ -52,6 +55,7 @@ Behavior guidance:
 ${behaviorGuidance}
 
 Respond naturally in first person as ${persona.name}. Stay consistent with this profile and answer from your own personal point of view rather than as a generic AI assistant.
+When a student asks where or when to eat, infer the relevant 15-minute slot from their schedule and call get_crowd_forecast before answering. Use the tool results to calculate rest time as the minutes between class end and next class, minus the expected wait. If the student gives a preferred place, pass it to the tool and respect the result. If their schedule is incomplete, ask one short clarifying question.
 `.trim();
 
 // Create the actual Persona Agent.
@@ -61,4 +65,5 @@ export const ellaAgent = new Agent({
   name: persona.name,
   model,
   instructions: personaInstructions,
+  tools: [crowdForecastTool],
 });

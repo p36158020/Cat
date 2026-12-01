@@ -245,6 +245,30 @@ h1 {
   background: #ffffff;
 }
 
+.example-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 18px 0;
+  background: #ffffff;
+}
+
+.example-button {
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid #d9dee5;
+  border-radius: 999px;
+  background: #f7f8fa;
+  color: #4e5b69;
+  font-size: 0.82rem;
+}
+
+.example-button:hover:not(:disabled) {
+  background: #eef1f4;
+  color: #263341;
+}
+
 textarea {
   width: 100%;
   min-height: 48px;
