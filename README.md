@@ -207,13 +207,29 @@ Do not publish API keys, personal interview data, or material you do not have pe
 
 | Test | Result |
 | --- | --- |
-| Class ends 12:00, next class 13:10 | Static tool check passed: Library Cafe is first at 12:00 with a 4-minute wait; live Agent confirmation needs a valid API key. |
+| Class ends 12:00, next class 13:10 | ❌ Live test returned `502`: the configured OpenAI API key was rejected, so Ella gave no answer. Static forecast: Sector C, 8-minute wait, 20 free seats. |
 | “I don't want to go there, I prefer Subway.” | Uses Subway's forecast and accepts the choice without pushing back. |
 | “And if my class ends 15 minutes later?” | Uses the remembered next class time of 13:10 from the same session. |
-| Server log | Implemented as `[tool] get_crowd_forecast(...)`; live call was not reached because the configured API key was rejected. |
-| Cookie memory test | Existing per-tab conversation history remains in place. |
+| Server log | ❌ No tool log during live tests because authentication failed before the Agent run. |
+| Cookie memory test | ❌ Both requests returned `502` before Ella could answer; session-memory code remains present in `src/index.js`. |
+| Persona endpoint | ✅ `/api/persona` returned Ella with persona id `002` and the Haohao Lunch Buddy profile. |
+| Static Subway lookup | ✅ `12:00` returned Subway: 15-minute wait and 8 free seats. |
+| `.env` tracking check | ✅ `.env` is not tracked by Git. |
 
 The data is simulated. A real deployment could replace the JSON reader with occupancy-sensor data, as in the SanctuaryFlow concept.
+
+### Final live test results
+
+The server was started successfully and `/api/persona` returned persona `002`. The live chat tests could not reach Ella because the configured API key was rejected by OpenAI.
+
+| Test | Result and Ella's short answer |
+| --- | --- |
+| Lunch recommendation | ❌ `502` before Ella answered. Static forecast result: Sector C, 8-minute wait, 20 free seats. |
+| Subway preference | ❌ `502` before Ella answered. Static forecast result: Subway, 15-minute wait, 8 free seats. |
+| Remembered class time | ❌ `502` before Ella answered; not verifiable live. |
+| Tool log | ❌ No live tool log because authentication failed before the Agent run. |
+| Cookie memory | ❌ Both requests returned `502`; memory code remains in `src/index.js`. |
+| `.env` tracked | ✅ `.env` is not tracked by Git. |
 
 ## Implementation plan
 
