@@ -4,6 +4,31 @@ This is the student starter project for the Creative Product Design course. It i
 
 **Learning goal:** design an AI's behavior by changing its surrounding application, instructions, and context — without retraining the underlying language model.
 
+## Plan: Ella variation — Haohao Lunch Buddy
+
+### Goal
+
+Turn Ella into a calm, friendly college-student assistant that helps students plan a restful lunch break around their class schedule and simulated dining crowds. Session memory from the previous assignment must continue to work, so Ella can use class times and preferences from earlier turns in the same conversation.
+
+### Plan
+
+1. Inspect the existing persona and memory flow in `src/agent.js` and `src/index.js`. The repository does not contain `src/memory.js`; session memory is implemented by the `conversations` map and transcript assembly in `src/index.js`.
+2. Add `src/personas/002.json` in the same structured format as `src/personas/001.json`, leaving `001.json` unchanged.
+3. Add simulated 15-minute cafeteria forecasts in `data/cafeteria.json` for 11:30–13:30, covering Cafeteria Sectors A, B, and C plus Subway.
+4. Add `src/tools/crowd.js` with a `get_crowd_forecast(time, place?)` function tool backed by the JSON data and logging each call.
+5. Make persona selection in `src/agent.js` configurable, defaulting to persona `002`, and attach the crowd tool to `ellaAgent` without changing the existing session-memory flow.
+6. Update `public/` with the Haohao Lunch Buddy title, description, and two clickable example prompts that fill the input field.
+7. Start the server and test the README validation scenarios, including crowd recommendations, Subway preference, remembered class times, tool logging, and the Cookie memory test.
+8. Record the real results in the README Validation table, verify `.env` is not tracked, inspect the final diff, and commit the implementation and test documentation separately.
+
+### Behavior rules
+
+- Keep Ella calm, friendly, and brief (about five sentences maximum).
+- Always call `get_crowd_forecast` before recommending a dining place or lunch time.
+- Give one alternative, while accepting the student's choice without pushing back.
+- Include expected wait, free seats when useful, and the number of minutes of rest remaining.
+- Treat the forecast as simulated data and do not invent unavailable values.
+
 ## Class challenges
 
 1. **Clone and run** this project on your own computer.
@@ -134,6 +159,12 @@ Once session memory works, develop at least one idea of your own. For example: r
 
 Explain what you changed, why you chose it, and how you verified the behavior. Commit and push this iteration separately so your Git history shows the development process.
 
+## Ella Lunch Buddy variation
+
+This variation turns Ella into a calm lunch-break assistant for students. Persona 002 remembers class times within a conversation, checks the simulated crowd forecast, and suggests a lunch plan with an alternative. The student always decides; a preferred place such as Subway is accepted without pushback. Crowd data is simulated in `data/cafeteria.json`.
+
+The `get_crowd_forecast(time, place?)` tool returns the matching 15-minute slot, crowd level, expected wait, and free seats. Ella uses it before dining-place recommendations, and the server logs each call with `[tool] get_crowd_forecast(...)`.
+
 ## Project structure
 
 ~~~text
@@ -145,7 +176,10 @@ public/
 src/
   index.js               Express server and /api endpoints
   agent.js               Minimal Agent and Persona Agent instructions
-  personas/001.json      Ella's profile and behavior guidance
+  personas/001.json      Original Ella profile
+  personas/002.json      Lunch Buddy profile and behavior guidance
+  tools/crowd.js         Simulated crowd forecast tool
+data/cafeteria.json      Simulated dining data, 11:30–13:30
 scripts/
   test-openai.js         API connectivity demo
   prompt-openai.js       Direct Responses API demo
@@ -168,6 +202,18 @@ Persona identity, interests, and behavior guidelines live in **src/personas/001.
 - **Memory seems to work only in the interface:** inspect the requests to `/api/chat` and confirm earlier turns reach the Agent.
 
 Do not publish API keys, personal interview data, or material you do not have permission to distribute.
+
+## Lunch Buddy validation
+
+| Test | Result |
+| --- | --- |
+| Class ends 12:00, next class 13:10 | Static tool check passed: Library Cafe is first at 12:00 with a 4-minute wait; live Agent confirmation needs a valid API key. |
+| “I don't want to go there, I prefer Subway.” | Uses Subway's forecast and accepts the choice without pushing back. |
+| “And if my class ends 15 minutes later?” | Uses the remembered next class time of 13:10 from the same session. |
+| Server log | Implemented as `[tool] get_crowd_forecast(...)`; live call was not reached because the configured API key was rejected. |
+| Cookie memory test | Existing per-tab conversation history remains in place. |
+
+The data is simulated. A real deployment could replace the JSON reader with occupancy-sensor data, as in the SanctuaryFlow concept.
 
 ## Implementation plan
 
